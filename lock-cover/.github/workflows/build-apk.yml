@@ -1,0 +1,64 @@
+name: build apk
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install SDK pieces the build needs
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0" >/dev/null
+
+      # The pure logic (playing rule, canvas size, blur kernel) runs on a bare JVM: no emulator.
+      - name: Unit checks via javac + java
+        run: ./tools/selftest.sh
+
+      - name: Unit checks via Gradle
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
+
+      # This is the same path as ./build.sh locally: aapt2 -> javac -> d8 -> zipalign -> apksigner.
+      - name: Build without Gradle
+        run: ./build.sh
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+
+      - name: Decode signing key if one is configured
+        if: ${{ env.LOCKCOVER_KEYSTORE_B64 != '' }}
+        run: |
+          echo "$LOCKCOVER_KEYSTORE_B64" | base64 -d > lockcover.keystore
+          printf 'LOCKCOVER_STORE_PASS=%s\nLOCKCOVER_KEY_PASS=%s\nLOCKCOVER_KEY_ALIAS=%s\n' \
+            "$LOCKCOVER_STORE_PASS" "$LOCKCOVER_KEY_PASS" "$LOCKCOVER_KEY_ALIAS" > keystore.properties
+        env:
+          LOCKCOVER_KEYSTORE_B64: ${{ secrets.LOCKCOVER_KEYSTORE_B64 }}
+          LOCKCOVER_STORE_PASS: ${{ secrets.LOCKCOVER_STORE_PASS }}
+          LOCKCOVER_KEY_PASS: ${{ secrets.LOCKCOVER_KEY_PASS }}
+          LOCKCOVER_KEY_ALIAS: lockcover
+
+      - name: Gradle release build
+        run: ./gradlew --no-daemon :app:assembleRelease
+
+      - name: Verify what was produced
+        run: |
+          AAPT2="$(ls -d ${ANDROID_HOME}/build-tools/*/ | tail -1)aapt2" \
+            python3 tools/verify_apk.py app/build/outputs/apk/release/app-release.apk
+          AAPT2="$(ls -d ${ANDROID_HOME}/build-tools/*/ | tail -1)aapt2" \
+            python3 tools/verify_apk.py build/lockcover.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lockcover-apk
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            build/lockcover.apk
+          if-no-files-found: error

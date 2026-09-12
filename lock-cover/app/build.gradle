@@ -1,0 +1,78 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.lockwall.music'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.lockwall.music'
+        // FLAG_LOCK, getWallpaperFile(int) and isSetWallpaperAllowed() all arrived in API 24,
+        // so Android 7.0 is as far back as this can honestly go.
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    // Self-signing for sideloading: ./tools/make-keystore.sh creates the key and the
+    // properties file. Without them, assembleRelease still works, it just leaves the APK
+    // unsigned (app/build/outputs/apk/release/app-release-unsigned.apk).
+    def ksProps = new Properties()
+    def ksFile = rootProject.file('keystore.properties')
+    if (ksFile.exists()) {
+        ksFile.withInputStream { ksProps.load(it) }
+    }
+
+    signingConfigs {
+        local {
+            if (ksProps.getProperty('LOCKCOVER_STORE_FILE') == null
+                    && rootProject.file('lockcover.keystore').exists()) {
+                storeFile rootProject.file('lockcover.keystore')
+                storePassword ksProps.getProperty('LOCKCOVER_STORE_PASS', 'lockcover')
+                keyAlias ksProps.getProperty('LOCKCOVER_KEY_ALIAS', 'lockcover')
+                keyPassword ksProps.getProperty('LOCKCOVER_KEY_PASS', 'lockcover')
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+            if (rootProject.file('lockcover.keystore').exists()) {
+                signingConfig signingConfigs.local
+            }
+        }
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
+
+// `./gradlew test` therefore runs exactly the same checks as tools/selftest.sh.
+tasks.withType(Test).configureEach {
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+        showStandardStreams = true
+    }
+}

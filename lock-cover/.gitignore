@@ -1,0 +1,11 @@
+build/
+app/build/
+.gradle/
+local.properties
+*.iml
+.idea/
+.DS_Store
+
+# your signing key stays on your machine
+lockcover.keystore
+keystore.properties

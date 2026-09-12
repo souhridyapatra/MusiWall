@@ -1,0 +1,6 @@
+// Top-level build file. The app uses no AndroidX and no third-party libraries on purpose:
+// everything it needs (MediaSessionManager, NotificationListenerService, WallpaperManager
+// FLAG_LOCK) is plain framework API, which is why the APK is ~1 MB.
+plugins {
+    id 'com.android.application' version '8.7.3' apply false
+}

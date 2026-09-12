@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lock Cover</string>
+    <string name="listener_label">Lock Cover media watch</string>
+
+    <string name="grant_access">Notification access</string>
+    <string name="rescan">Check now</string>
+    <string name="test_wallpaper">Test wallpaper</string>
+    <string name="restore_now">Restore my wallpaper</string>
+
+    <string name="enable">Change the lock screen while music plays</string>
+    <string name="restore_on_pause">Restore my wallpaper as soon as music pauses</string>
+    <string name="style">Look</string>
+    <string name="style_blur">Album art on a blurred backdrop (recommended)</string>
+    <string name="style_cover">Album art stretched to fill the screen</string>
+    <string name="style_fit">Album art centred on black</string>
+    <string name="darken">Darken for readable text: %1$d%%</string>
+
+    <string name="your_own_wallpaper">your own wallpaper</string>
+    <string name="warn_access">Grant notification access or the app cannot see what is playing. Nothing else in the app will work until you do.</string>
+    <string name="warn_wallpaper">Android is refusing wallpaper changes for this app. On MIUI, ColorOS, OriginOS and Funtouch turn on Settings &gt; Apps &gt; Lock Cover &gt; other permissions &gt; Modify system settings / Set wallpaper.</string>
+    <string name="log_title">Recent events</string>
+
+    <string name="how_it_works">How it works: Android lets an app with notification access read the media session of any player (Spotify, YouTube Music, Poweramp, AIMP, VLC, JioSaavn&#8230;). This app reads the title, artist and album art from that session, paints the art onto a wallpaper-sized canvas, and writes it to the lock-screen wallpaper slot only. When playback stops it writes back the wallpaper it saved for you on the first run.</string>
+    <string name="notes">No account, no internet, no ads: the app never talks to a server. It has no foreground service and needs no battery-optimisation exemption, because Android keeps the notification listener bound itself, so events still arrive while the screen is off.\n\nIf you use a live wallpaper, Android does not let an app re-activate it, so after a restore you may need to re-pick it in Settings &gt; Wallpaper.</string>
+</resources>
