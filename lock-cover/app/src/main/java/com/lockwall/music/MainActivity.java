@@ -55,46 +55,10 @@ public class MainActivity extends Activity
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main);
 
-        status = (TextView) findViewById(R.id.status);
-        warn = (TextView) findViewById(R.id.warn);
-        log = (TextView) findViewById(R.id.log);
-        darkLabel = (TextView) findViewById(R.id.dark_label);
-        enabled = (CheckBox) findViewById(R.id.cb_enabled);
-        restorePause = (CheckBox) findViewById(R.id.cb_restore_pause);
-        styles = (RadioGroup) findViewById(R.id.styles);
-        darken = (SeekBar) findViewById(R.id.seek_darken);
-
-        findViewById(R.id.btn_access).setOnClickListener(this);
-        findViewById(R.id.btn_restore).setOnClickListener(this);
-        findViewById(R.id.btn_test).setOnClickListener(this);
-        findViewById(R.id.btn_rescan).setOnClickListener(this);
-
-        final Prefs p = Prefs.of(this);
-        enabled.setChecked(p.isEnabled());
-        restorePause.setChecked(p.restoreOnPause());
-        if (p.getStyle() == Prefs.STYLE_COVER) {
-            styles.check(R.id.rb_cover);
-        } else if (p.getStyle() == Prefs.STYLE_FIT) {
-            styles.check(R.id.rb_fit);
-        } else {
-            styles.check(R.id.rb_blur);
+        if (!isNotificationServiceEnabled()) {
+            Intent intent = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
+            startActivity(intent);
         }
-        darken.setMax(60);
-        darken.setProgress(p.getDarken());
-        darkLabel.setText(getString(R.string.darken, p.getDarken()));
-
-        enabled.setOnCheckedChangeListener(this);
-        restorePause.setOnCheckedChangeListener(this);
-        styles.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(RadioGroup group, int checkedId) {
-                int style = checkedId == R.id.rb_cover ? Prefs.STYLE_COVER
-                        : checkedId == R.id.rb_fit ? Prefs.STYLE_FIT : Prefs.STYLE_BLUR;
-                p.setStyle(style);
-                pushSettings();
-            }
-        });
-        darken.setOnSeekBarChangeListener(this);
     }
 
     @Override
@@ -245,7 +209,22 @@ public class MainActivity extends Activity
         }
     }
 
-    /** A fake cover so the wallpaper pipeline can be tested without playing music. */
+    private boolean isNotificationServiceEnabled() {
+        String pkgName = getPackageName();
+        final String flat = Settings.Secure.getString(getContentResolver(),
+                "enabled_notification_listeners");
+        if (flat != null) {
+            final String[] names = flat.split(":");
+            for (String name : names) {
+                final ComponentName cn = ComponentName.unflattenFromString(name);
+                if (cn != null && cn.getPackageName().equals(pkgName)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+/** A fake cover so the wallpaper pipeline can be tested without playing music. */
     private static Bitmap sampleArt() {
         int s = 900;
         Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
